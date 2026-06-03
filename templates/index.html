@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block content %}
+<h2 style="margin-bottom: 1.5rem;">🎥 Active Watch Parties</h2>
+{% if rooms %}
+    {% for room in rooms %}
+        <div class="card">
+            <div class="room-header">
+                <a href="{{ url_for('room_detail', room_id=room.id) }}" style="color: #f0c27f; text-decoration: none; font-size: 1.3rem; font-weight: 600;">{{ room.name }}</a>
+                <span class="meta">by {{ room.creator.username }} · {{ room.created_at.strftime('%b %d, %Y') }}</span>
+            </div>
+            <p style="margin: 0.5rem 0; color: #bbb;">{{ room.description }}</p>
+            <div style="display: flex; gap: 1rem; font-size: 0.9rem; color: #888;">
+                <span>🎞️ {{ room.movies.count() }} movies</span>
+                {% if room.watch_time %}
+                    <span>⏰ {{ room.watch_time }}</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card" style="text-align: center;">
+        <p>No rooms yet. Be the first to create one!</p>
+        <a href="{{ url_for('create_room') }}" class="btn" style="margin-top: 1rem;">Create Room</a>
+    </div>
+{% endif %}
+{% endblock %}
+<!-- not sure why -->
