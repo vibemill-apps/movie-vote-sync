@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchVibe – {% block title %}Home{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 1rem; width: 100%; }
+        header {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 2rem;
+        }
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #f0c27f; text-decoration: none; }
+        .logo span { color: #fc5c7d; }
+        nav a, nav button {
+            color: #e0e0e0;
+            text-decoration: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+        nav a:hover, nav button:hover { background: rgba(255,255,255,0.1); }
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #fc5c7d, #6a82fb);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(252,92,125,0.4); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #fc5c7d;
+            color: #fc5c7d;
+        }
+        .btn-outline:hover { background: #fc5c7d; color: white; box-shadow: none; }
+        .card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(5px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+        .card:hover { border-color: #fc5c7d; }
+        .flash {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background: rgba(252,92,125,0.2);
+            border-left: 4px solid #fc5c7d;
+        }
+        .flash.error { background: rgba(252,92,125,0.3); border-color: #fc5c7d; }
+        .flash.success { background: rgba(106,130,251,0.3); border-color: #6a82fb; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #6a82fb; }
+        label { display: block; margin-bottom: 0.3rem; color: #aaa; font-size: 0.9rem; }
+        .vote-buttons { display: flex; gap: 0.5rem; align-items: center; }
+        .vote-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ccc;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .vote-btn.voted { background: #fc5c7d; color: white; border-color: #fc5c7d; }
+        .vote-btn:hover { border-color: #fc5c7d; }
+        .vibe-tag {
+            display: inline-block;
+            background: rgba(106,130,251,0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 0.3rem;
+        }
+        .genre-badge {
+            display: inline-block;
+            background: #6a82fb;
+            color: white;
+            padding: 0.1rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .comment { border-left: 2px solid #6a82fb; padding-left: 1rem; margin: 0.5rem 0; }
+        .comment .meta { font-size: 0.8rem; color: #888; }
+        .room-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
+        .room-header .meta { color: #888; font-size: 0.9rem; }
+        .movie-card { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+        .movie-card .info { flex: 1; min-width: 200px; }
+        .movie-card .poster { width: 100px; height: 150px; object-fit: cover; border-radius: 8px; background: #333; }
+        .movie-card .stats { display: flex; gap: 1rem; margin: 0.5rem 0; }
+        .movie-card .stats span { font-size: 0.9rem; }
+        .vibes { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.5rem 0; }
+        form.inline { display: inline; }
+        hr { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 1rem 0; }
+        @media (max-width: 600px) {
+            .movie-card .poster { width: 80px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🎬 Watch<span>Vibe</span></a>
+            <nav>
+                {% if current_user %}
+                    <span style="margin-right: 1rem; color: #aaa;">👤 {{ current_user.username }}</span>
+                    <a href="{{ url_for('create_room') }}" class="btn btn-outline">+ New Room</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
