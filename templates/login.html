@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 2rem auto;">
+    <h2 style="margin-bottom: 1rem;">🎭 Enter your username</h2>
+    <form method="POST">
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" placeholder="e.g. moviebuff42" required autofocus>
+        <button type="submit" class="btn" style="width: 100%;">Join WatchVibe</button>
+    </form>
+    <p style="margin-top: 1rem; color: #888; font-size: 0.9rem;">No password needed – just pick a name to start voting and commenting.</p>
+</div>
+{% endblock %}
+<!-- idk -->
