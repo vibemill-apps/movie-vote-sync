@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: #f0c27f;">🎬 {{ room.name }}</h1>
+    <p style="color: #bbb;">{{ room.description }}</p>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 0.5rem 0;">
+        <span>👤 Created by {{ room.creator.username }}</span>
+        {% if room.watch_time %}
+            <span>⏰ Watch time: <strong>{{ room.watch_time }}</strong></span>
+        {% else %}
+            <span>⏰ No watch time set yet</span>
+        {% endif %}
+    </div>
+    {% if current_user %}
+    <details style="margin: 1rem 0;">
+        <summary style="cursor: pointer; color: #6a82fb;">➕ Add a movie</summary>
+        <form method="POST" action="{{ url_for('add_movie', room_id=room.id) }}" style="margin-top: 0.5rem;">
+            <label for="title">Movie Title</label>
+            <input type="text" name="title" id="title" placeholder="e.g. The Matrix" required>
+            <label for="genre">Genre</label>
+            <select name="genre" id="genre">
+                <option value="comedy">Comedy</option>
+                <option value="drama">Drama</option>
+                <option value="horror">Horror</option>
+                <option value="action">Action</option>
+                <option value="sci-fi">Sci-Fi</option>
+                <option value="romance">Romance</option>
+                <option value="thriller">Thriller</option>
+                <option value="documentary">Documentary</option>
+                <option value="animation">Animation</option>
+                <option value="other">Other</option>
+            </select>
+            <label for="imdb_rating">IMDb Rating (optional)</label>
+            <input type="number" step="0.1" min="0" max="10" name="imdb_rating" id="imdb_rating" placeholder="8.7">
+            <label for="poster_url">Poster URL (optional)</label>
+            <input type="url" name="poster_url" id="poster_url" placeholder="https://...">
+            <button type="submit" class="btn">Add Movie</button>
+        </form>
+    </details>
+    <details style="margin: 1rem 0;">
+        <summary style="cursor: pointer; color: #6a82fb;">⏰ Set watch time</summary>
+        <form method="POST" action="{{ url_for('set_watch_time', room_id=room.id) }}" style="margin-top: 0.5rem;">
+            <label for="watch_time">Date & Time (ISO format, e.g. 2025-06-15T20:00)</label>
+            <input type="datetime-local" name="watch_time" id="watch_time">
+            <button type="submit" class="btn">Set Time</button>
+        </form>
+    </details>
+    {% endif %}
+</div>
+
+<h2 style="margin-bottom: 1rem;">🎞️ Movie Queue</h2>
+{% if movie_data %}
+    {% for item in movie_data %}
+        {% set movie = item.movie %}
+        <div class="card movie-card">
+            {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" class="poster" onerror="this.style.display='none'">
+            {% endif %}
+            <div class="info">
+                <h3 style="margin-bottom: 0.3rem;">{{ movie.title }} <span class="genre-badge">{{ movie.genre }}</span></h3>
+                <div style="color: #888; font-size: 0.85rem;">
+                    Proposed by {{ movie.proposed_by.username }}
+                    {% if movie.imdb_rating %} · ⭐ {{ movie.imdb_rating }}{% endif %}
+                </div>
+                <div class="stats">
+                    <span>👍 {{ item.upvotes }}</span>
+                    <span>👎 {{ item.downvotes }}</span>
+                    <span>💬 {{ item.comment_count }}</span>
+                </div>
+                {% if item.vibe_counts %}
+                <div class="vibes">
+                    <span style="font-size: 0.8rem; color: #aaa; margin-right: 0.3rem;">Vibe match:</span>
+                    {% for vibe, count in item.vibe_counts.items() %}
+                        <span class="vibe-tag">{{ vibe }}: {{ count }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% if current_user %}
+                <div style="margin: 0.5rem 0;">
+                    <form method="POST" action="{{ url_for('vote_movie', movie_id=movie.id) }}" class="inline">
+                        <input type="hidden" name="vote_type" value="up">
+                        <button type="submit" class="vote-btn {% if item.user_vote and item.user_vote.type == 'up' %}voted{% endif %}">👍 Upvote</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('vote_movie', movie_id=movie.id) }}" class="inline">
+                        <input type="hidden" name="vote_type" value="down">
+                        <button type="submit" class="vote-btn {% if item.user_vote and item.user_vote.type == 'down' %}voted{% endif %}">👎 Downvote</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('vote_movie', movie_id=movie.id) }}" class="inline" style="margin-left: 0.5rem;">
+                        <input type="hidden" name="vote_type" value="up">
+                        <label for="vibe-{{ movie.id }}" style="display: inline; font-size: 0.8rem;">Vibe:</label>
+                        <select name="vibe" id="vibe-{{ movie.id }}" style="width: auto; display: inline; padding: 0.2rem; font-size: 0.8rem;">
+                            <option value="">None</option>
+                            <option value="comedy">Comedy</option>
+                            <option value="drama">Drama</option>
+                            <option value="horror">Horror</option>
+                            <option value="action">Action</option>
+                            <option value="sci-fi">Sci-Fi</option>
+                            <option value="romance">Romance</option>
+                            <option value="thriller">Thriller</option>
+                        </select>
+                        <button type="submit" class="btn" style="padding: 0.2rem 0.6rem; font-size: 0.8rem;">Vote</button>
+                    </form>
+                </div>
+                {% endif %}
+                <hr>
+                <details>
+                    <summary style="cursor: pointer; color: #6a82fb;">💬 Comments ({{ item.comment_count }})</summary>
+                    <div style="margin-top: 0.5rem;">
+                        {% set comments = movie.comments.order_by(Comment.created_at).all() %}
+                        {% if comments %}
+                            {% for comment in comments %}
+                                <div class="comment">
+                                    <div class="meta">{{ comment.user.username }} · {{ comment.created_at.strftime('%b %d, %H:%M') }}</div>
+                                    <p>{{ comment.content }}</p>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: #888;">No comments yet.</p>
+                        {% endif %}
+                        {% if current_user %}
+                        <form method="POST" action="{{ url_for('add_comment', movie_id=movie.id) }}" style="margin-top: 0.5rem;">
+                            <textarea name="content" rows="2" placeholder="Add a comment..." required></textarea>
+                            <button type="submit" class="btn" style="padding: 0.3rem 1rem;">Post</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </details>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card" style="text-align: center;">
+        <p>No movies in this room yet. Add one!</p>
+    </div>
+{% endif %}
+{% endblock %}
